@@ -91,7 +91,14 @@ h1, h2, h3, h4, .font-editorial {
     backdrop-filter: blur(10px);
     padding: 0.9rem 0;
     border-bottom: 1px solid rgba(201, 164, 92, 0.18);
-    transition: var(--cm-transition);
+    transition: padding 0.3s ease, background-color 0.3s ease, box-shadow 0.35s ease, border-color 0.3s ease;
+}
+
+.cm-navbar.cm-navbar-scrolled {
+    background-color: rgba(23, 23, 23, 0.99);
+    padding: 0.68rem 0;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+    border-bottom-color: rgba(201, 164, 92, 0.35);
 }
 
 .cm-brand {
@@ -112,6 +119,12 @@ h1, h2, h3, h4, .font-editorial {
     justify-content: center;
     font-size: 1rem;
     box-shadow: 0 4px 12px rgba(201, 164, 92, 0.3);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.cm-brand:hover .cm-brand-mark {
+    transform: rotate(-10deg) scale(1.08);
+    box-shadow: 0 6px 18px rgba(201, 164, 92, 0.48);
 }
 
 .cm-brand-text {
@@ -140,7 +153,7 @@ h1, h2, h3, h4, .font-editorial {
     color: var(--cm-gold);
 }
 
-.cm-navbar .nav-link.active::after {
+.cm-navbar .nav-link::after {
     content: "";
     position: absolute;
     left: 0.9rem;
@@ -149,10 +162,20 @@ h1, h2, h3, h4, .font-editorial {
     height: 2px;
     background-color: var(--cm-gold);
     border-radius: 2px;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.cm-navbar .nav-link:hover::after,
+.cm-navbar .nav-link.active::after {
+    transform: scaleX(1);
 }
 
 /* ==================== BUTTONS ==================== */
 .btn-cm-gold {
+    position: relative;
+    overflow: hidden;
     background-color: var(--cm-gold);
     border: 1px solid var(--cm-gold);
     color: var(--cm-charcoal);
@@ -162,13 +185,36 @@ h1, h2, h3, h4, .font-editorial {
     transition: var(--cm-transition);
 }
 
+.btn-cm-gold::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -110%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+    transition: left 0.55s ease;
+    pointer-events: none;
+}
+
+.btn-cm-gold:hover::before {
+    left: 130%;
+}
+
 .btn-cm-gold:hover,
 .btn-cm-gold:focus {
     background-color: var(--cm-gold-hover);
     border-color: var(--cm-gold-hover);
     color: var(--cm-charcoal);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(201, 164, 92, 0.35);
+    box-shadow: 0 8px 22px rgba(201, 164, 92, 0.38);
+}
+
+.btn-cm-gold:active,
+.btn-cm-dark:active,
+.btn-cm-outline-dark:active,
+.btn-cm-outline-light:active {
+    transform: translateY(0) scale(0.98);
 }
 
 .btn-cm-dark {
@@ -234,12 +280,13 @@ h1, h2, h3, h4, .font-editorial {
     background-size: cover;
     background-position: center;
     opacity: 0.48;
-    transform: scale(1.03);
-    transition: transform 8s ease;
+    transform: scale(1.04);
+    animation: cmHeroKenBurns 22s ease-in-out infinite alternate;
+    will-change: transform;
 }
 
 .cm-hero:hover .cm-hero-bg {
-    transform: scale(1.06);
+    opacity: 0.54;
 }
 
 .cm-hero-overlay {
@@ -269,6 +316,7 @@ h1, h2, h3, h4, .font-editorial {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     margin-bottom: 1.5rem;
+    animation: cmFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cm-hero-title {
@@ -277,6 +325,7 @@ h1, h2, h3, h4, .font-editorial {
     font-weight: 700;
     line-height: 1.12;
     margin-bottom: 1.35rem;
+    animation: cmFadeUp 0.8s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cm-hero-description {
@@ -284,6 +333,11 @@ h1, h2, h3, h4, .font-editorial {
     color: rgba(245, 240, 232, 0.88);
     max-width: 580px;
     margin-bottom: 2.1rem;
+    animation: cmFadeUp 0.85s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cm-hero-content .d-flex.flex-wrap {
+    animation: cmFadeUp 0.85s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cm-hero-metrics {
@@ -293,6 +347,7 @@ h1, h2, h3, h4, .font-editorial {
     display: flex;
     flex-wrap: wrap;
     gap: 2.5rem;
+    animation: cmFadeUp 0.9s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cm-metric-value {
@@ -696,4 +751,99 @@ h1, h2, h3, h4, .font-editorial {
     background-color: var(--cm-gold);
     border-color: var(--cm-gold);
     color: var(--cm-charcoal);
+    transform: translateY(-3px);
+}
+
+/* ==================== MOTION, REVEAL & KEYFRAMES ==================== */
+main {
+    animation: cmPageFade 0.45s ease-out both;
+}
+
+.cm-testimonial-card,
+.cm-cta-box,
+.cm-portfolio-thumb,
+.cm-feature-icon,
+.cm-step-number {
+    transition: var(--cm-transition);
+}
+
+.cm-testimonial-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(201, 164, 92, 0.55);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
+}
+
+.cm-step-card:hover .cm-step-number {
+    color: var(--cm-gold);
+    transform: translateX(4px);
+}
+
+.cm-step-card:hover .cm-feature-icon {
+    background-color: var(--cm-gold);
+    color: var(--cm-charcoal);
+    transform: scale(1.08);
+}
+
+.cm-category-link i {
+    display: inline-block;
+    transition: transform 0.28s ease;
+}
+
+.cm-category-card:hover .cm-category-link i {
+    transform: translateX(5px);
+}
+
+.cm-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.cm-reveal.cm-reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@keyframes cmPageFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes cmFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes cmHeroKenBurns {
+    0% {
+        transform: scale(1.02) translate3d(0, 0, 0);
+    }
+    100% {
+        transform: scale(1.1) translate3d(-1.2%, -0.8%, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .cm-reveal {
+        opacity: 1;
+        transform: none;
+    }
 }
