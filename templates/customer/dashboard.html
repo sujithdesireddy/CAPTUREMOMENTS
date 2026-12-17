@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Client Dashboard | CaptureMoments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="cm-dashboard-wrapper">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Customer Sidebar -->
+            <div class="col-lg-3">
+                <div class="cm-sidebar-card">
+                    <div class="cm-sidebar-user d-flex align-items-center gap-3">
+                        <div class="cm-avatar-circle">{{ current_user.name[0]|upper }}</div>
+                        <div class="overflow-hidden">
+                            <div class="fw-semibold text-truncate">{{ current_user.name }}</div>
+                            <small class="text-white-50 d-block text-truncate">{{ current_user.email }}</small>
+                        </div>
+                    </div>
+                    <nav class="nav flex-column cm-sidebar-nav">
+                        <a class="nav-link active" href="{{ url_for('auth.customer_dashboard') }}">
+                            <i class="fa-solid fa-gauge-high"></i> Dashboard Overview
+                        </a>
+                        <a class="nav-link" href="{{ url_for('auth.my_bookings') }}">
+                            <i class="fa-regular fa-calendar-check"></i> My Bookings
+                        </a>
+                        <a class="nav-link" href="{{ url_for('booking.book_session') }}">
+                            <i class="fa-solid fa-plus-circle"></i> New Booking
+                        </a>
+                        <a class="nav-link" href="{{ url_for('auth.customer_profile') }}">
+                            <i class="fa-regular fa-user"></i> Profile Settings
+                        </a>
+                        <a class="nav-link text-warning mt-2" href="{{ url_for('auth.logout') }}">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Content -->
+            <div class="col-lg-9">
+                <div class="cm-panel-card mb-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <span class="section-eyebrow mb-1">Client Portal</span>
+                            <h1 class="h3 mb-1">Welcome back, {{ current_user.name }}</h1>
+                            <p class="text-muted small mb-0">Track your upcoming photo sessions, booking references, and status updates.</p>
+                        </div>
+                        <a href="{{ url_for('booking.book_session') }}" class="btn btn-cm-gold">
+                            <i class="fa-solid fa-camera me-2"></i>Book a Session
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="cm-stat-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="text-muted small fw-semibold">Total Bookings</span>
+                                <div class="cm-stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+                            </div>
+                            <div class="cm-stat-value">{{ stats.total }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="cm-stat-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="text-muted small fw-semibold">Pending</span>
+                                <div class="cm-stat-icon"><i class="fa-regular fa-clock"></i></div>
+                            </div>
+                            <div class="cm-stat-value">{{ stats.pending }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="cm-stat-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="text-muted small fw-semibold">Confirmed</span>
+                                <div class="cm-stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                            </div>
+                            <div class="cm-stat-value">{{ stats.confirmed }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="cm-stat-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="text-muted small fw-semibold">Completed</span>
+                                <div class="cm-stat-icon"><i class="fa-solid fa-award"></i></div>
+                            </div>
+                            <div class="cm-stat-value">{{ stats.completed }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Bookings -->
+                <div class="cm-panel-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 mb-0">Recent Bookings</h2>
+                        <a href="{{ url_for('auth.my_bookings') }}" class="btn btn-sm btn-cm-outline-dark">View All</a>
+                    </div>
+
+                    {% if recent_bookings %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Photographer</th>
+                                    <th>Category</th>
+                                    <th>Event Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for b in recent_bookings %}
+                                <tr>
+                                    <td class="fw-semibold">{{ b.booking_reference }}</td>
+                                    <td>{{ b.photographer.name }}</td>
+                                    <td>{{ b.category }}</td>
+                                    <td>{{ b.event_date.strftime('%b %d, %Y') }}</td>
+                                    <td>
+                                        <span class="cm-status-badge cm-status-{{ b.status|lower }}">{{ b.status }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-3">You haven't booked a photography session yet.</p>
+                        <a href="{{ url_for('main.photographers') }}" class="btn btn-cm-gold btn-sm">Explore Photographers</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}{{ photographer.name }} | CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-gold text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('main.photographers') }}" class="text-gold text-decoration-none">Photographers</a></li>
+                <li class="breadcrumb-item active text-white-50" aria-current="page">{{ photographer.name }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+            <div>
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-2">{{ photographer.specialization }}</span>
+                <h1 class="mb-2">{{ photographer.name }}</h1>
+                <p class="text-white-50 mb-0">
+                    <i class="fa-solid fa-location-dot text-gold me-2"></i>{{ photographer.location }}
+                    <span class="mx-3">&bull;</span>
+                    <i class="fa-solid fa-briefcase text-gold me-2"></i>{{ photographer.experience }} Years Experience
+                    <span class="mx-3">&bull;</span>
+                    <i class="fa-solid fa-star text-gold me-1"></i>{{ "%.1f"|format(photographer.rating) }} ({{ reviews|length }} review{{ '' if reviews|length == 1 else 's' }})
+                </p>
+            </div>
+            <div class="text-md-end">
+                <div class="small text-white-50 text-uppercase">Starting Session Rate</div>
+                <div class="display-6 font-editorial text-gold fw-bold">{{ photographer.price|inr }}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Left Column: Bio, Portfolio, Reviews -->
+            <div class="col-lg-8">
+                <div class="mb-5">
+                    <span class="section-eyebrow">Artist Bio</span>
+                    <h2 class="h3 mb-3">About {{ photographer.name }}</h2>
+                    <p class="lead text-muted">{{ photographer.description }}</p>
+                </div>
+
+                <!-- Portfolio Gallery -->
+                <div class="mb-5">
+                    <span class="section-eyebrow">Selected Works</span>
+                    <h2 class="h3 mb-4">Portfolio Gallery</h2>
+                    <div class="row g-3">
+                        {% for img_path in photographer.gallery_images %}
+                        <div class="col-md-4 col-sm-6">
+                            <div class="cm-portfolio-thumb">
+                                <img src="{{ url_for('static', filename=img_path) }}" alt="{{ photographer.name }} portfolio work">
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="pt-4 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <span class="section-eyebrow">Verified Feedback</span>
+                            <h2 class="h3 mb-0">Client Reviews ({{ reviews|length }})</h2>
+                        </div>
+                    </div>
+
+                    {% if reviews %}
+                    <div class="d-flex flex-column gap-3 mb-5">
+                        {% for review in reviews %}
+                        <div class="p-4 rounded-3 bg-beige border">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong>{{ review.user.name }}</strong>
+                                <span class="text-gold">
+                                    {% for _ in range(review.rating) %}
+                                    <i class="fa-solid fa-star"></i>
+                                    {% endfor %}
+                                </span>
+                            </div>
+                            <p class="mb-2 text-dark">{{ review.comment }}</p>
+                            <small class="text-muted">{{ review.created_at.strftime('%B %d, %Y') }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-4">No reviews yet. Be the first client to share your experience!</p>
+                    {% endif %}
+
+                    <!-- Submit Review Form -->
+                    <div class="cm-form-card">
+                        <h4 class="h5 mb-3">Leave a Review</h4>
+                        {% if current_user.is_authenticated %}
+                        <form method="POST" action="{{ url_for('main.submit_review', photographer_id=photographer.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="rating" class="form-label">Rating</label>
+                                    <select class="form-select" id="rating" name="rating" required>
+                                        <option value="5">5 Stars — Exceptional</option>
+                                        <option value="4">4 Stars — Great</option>
+                                        <option value="3">3 Stars — Good</option>
+                                        <option value="2">2 Stars — Fair</option>
+                                        <option value="1">1 Star — Poor</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-12">
+                                    <label for="comment" class="form-label">Your Review</label>
+                                    <textarea class="form-control" id="comment" name="comment" rows="3" placeholder="Share details about your session and final gallery..." required minlength="8"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-cm-dark">Publish Review</button>
+                                </div>
+                            </div>
+                        </form>
+                        {% else %}
+                        <p class="text-muted mb-3">Please sign in to submit a review for {{ photographer.name }}.</p>
+                        <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-cm-gold btn-sm">Sign In to Review</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Sticky Booking Card -->
+            <div class="col-lg-4">
+                <div class="cm-form-card sticky-top" style="top: 6rem;">
+                    <div class="text-center mb-4">
+                        <img src="{{ url_for('static', filename=photographer.profile_image) }}" alt="{{ photographer.name }}" class="rounded-circle object-fit-cover mb-3 border border-2 border-warning" width="110" height="110">
+                        <h3 class="h4 mb-1">{{ photographer.name }}</h3>
+                        <p class="text-muted small mb-0">{{ photographer.specialization }}</p>
+                    </div>
+
+                    <ul class="list-unstyled small border-top border-bottom py-3 mb-4 d-flex flex-column gap-2">
+                        <li class="d-flex justify-content-between">
+                            <span class="text-muted">Starting Price</span>
+                            <strong>{{ photographer.price|inr }}</strong>
+                        </li>
+                        <li class="d-flex justify-content-between">
+                            <span class="text-muted">Location</span>
+                            <strong>{{ photographer.location }}</strong>
+                        </li>
+                        <li class="d-flex justify-content-between">
+                            <span class="text-muted">Experience</span>
+                            <strong>{{ photographer.experience }} Years</strong>
+                        </li>
+                        <li class="d-flex justify-content-between">
+                            <span class="text-muted">Average Rating</span>
+                            <strong>{{ "%.1f"|format(photographer.rating) }} / 5.0</strong>
+                        </li>
+                    </ul>
+
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('booking.book_session', photographer_id=photographer.id) }}" class="btn btn-cm-gold btn-lg">
+                            Book This Photographer
+                        </a>
+                        <a href="{{ url_for('main.photographers') }}" class="btn btn-cm-outline-dark">
+                            Compare Others
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

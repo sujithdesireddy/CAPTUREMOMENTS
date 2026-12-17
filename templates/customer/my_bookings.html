@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings | CaptureMoments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="cm-dashboard-wrapper">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="cm-sidebar-card">
+                    <div class="cm-sidebar-user d-flex align-items-center gap-3">
+                        <div class="cm-avatar-circle">{{ current_user.name[0]|upper }}</div>
+                        <div class="overflow-hidden">
+                            <div class="fw-semibold text-truncate">{{ current_user.name }}</div>
+                            <small class="text-white-50 d-block text-truncate">{{ current_user.email }}</small>
+                        </div>
+                    </div>
+                    <nav class="nav flex-column cm-sidebar-nav">
+                        <a class="nav-link" href="{{ url_for('auth.customer_dashboard') }}">
+                            <i class="fa-solid fa-gauge-high"></i> Dashboard Overview
+                        </a>
+                        <a class="nav-link active" href="{{ url_for('auth.my_bookings') }}">
+                            <i class="fa-regular fa-calendar-check"></i> My Bookings
+                        </a>
+                        <a class="nav-link" href="{{ url_for('booking.book_session') }}">
+                            <i class="fa-solid fa-plus-circle"></i> New Booking
+                        </a>
+                        <a class="nav-link" href="{{ url_for('auth.customer_profile') }}">
+                            <i class="fa-regular fa-user"></i> Profile Settings
+                        </a>
+                        <a class="nav-link text-warning mt-2" href="{{ url_for('auth.logout') }}">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="cm-panel-card">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                        <div>
+                            <h1 class="h3 mb-1">My Bookings</h1>
+                            <p class="text-muted small mb-0">View booking details, confirmation codes, or cancel pending requests.</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for s in ['all', 'Pending', 'Confirmed', 'Completed', 'Cancelled'] %}
+                            <a href="{{ url_for('auth.my_bookings', status=s) }}"
+                               class="btn btn-sm rounded-pill {% if status_filter == s %}btn-cm-dark{% else %}btn-outline-secondary{% endif %}">
+                                {{ 'All' if s == 'all' else s }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% if bookings %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for booking in bookings %}
+                        <div class="border rounded-3 p-4">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 pb-3 mb-3 border-bottom">
+                                <div>
+                                    <span class="small text-muted text-uppercase fw-bold">Ref: {{ booking.booking_reference }}</span>
+                                    <h3 class="h5 mb-0 mt-1">{{ booking.photographer.name }} &bull; {{ booking.category }}</h3>
+                                </div>
+                                <span class="cm-status-badge cm-status-{{ booking.status|lower }}">{{ booking.status }}</span>
+                            </div>
+
+                            <div class="row g-3 small text-muted mb-3">
+                                <div class="col-sm-4">
+                                    <strong class="text-dark d-block">Event Date</strong>
+                                    {{ booking.event_date.strftime('%B %d, %Y') }}
+                                </div>
+                                <div class="col-sm-4">
+                                    <strong class="text-dark d-block">Location</strong>
+                                    {{ booking.event_location }}
+                                </div>
+                                <div class="col-sm-4">
+                                    <strong class="text-dark d-block">Starting Rate</strong>
+                                    {{ booking.photographer.price|inr }}
+                                </div>
+                                <div class="col-12">
+                                    <strong class="text-dark d-block">Session Brief</strong>
+                                    {{ booking.description }}
+                                </div>
+                                {% if booking.additional_requirements %}
+                                <div class="col-12">
+                                    <strong class="text-dark d-block">Additional Requirements</strong>
+                                    {{ booking.additional_requirements }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <a href="{{ url_for('main.photographer_details', photographer_id=booking.photographer_id) }}" class="btn btn-sm btn-cm-outline-dark">
+                                    View Photographer
+                                </a>
+
+                                {% if booking.status == 'Pending' %}
+                                <form method="POST" action="{{ url_for('booking.cancel_booking', booking_id=booking.id) }}" data-confirm="Are you sure you want to cancel booking {{ booking.booking_reference }}?">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                        Cancel Booking
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fa-regular fa-calendar-xmark fa-2x text-gold mb-3"></i>
+                        <h3 class="h5">No Bookings Found</h3>
+                        <p class="text-muted small mb-3">There are no bookings matching this filter.</p>
+                        <a href="{{ url_for('booking.book_session') }}" class="btn btn-cm-gold btn-sm">Schedule a Session</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

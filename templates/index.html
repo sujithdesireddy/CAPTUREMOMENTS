@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}CaptureMoments | Every Moment Deserves to Be Captured{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="cm-hero">
+    <div class="cm-hero-bg" style="background-image: url('{{ url_for('static', filename='images/hero.png') }}');"></div>
+    <div class="cm-hero-overlay"></div>
+    <div class="container">
+        <div class="cm-hero-content">
+            <span class="cm-hero-badge">
+                <i class="fa-solid fa-sparkles"></i> Curated Photography Platform
+            </span>
+            <h1 class="cm-hero-title">Turn Your Special Moments Into Memories.</h1>
+            <p class="cm-hero-description">
+                Find the perfect photographer for every occasion. From weddings to portraits, capture the moments that matter.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('main.photographers') }}" class="btn btn-cm-gold btn-lg px-4">
+                    Explore Photographers <i class="fa-solid fa-arrow-right ms-2"></i>
+                </a>
+                <a href="{{ url_for('booking.book_session') }}" class="btn btn-cm-outline-light btn-lg px-4">
+                    Book Your Session
+                </a>
+            </div>
+
+            <div class="cm-hero-metrics">
+                <div>
+                    <div class="cm-metric-value">100%</div>
+                    <div class="cm-metric-label">Verified Artists</div>
+                </div>
+                <div>
+                    <div class="cm-metric-value">4.9 <i class="fa-solid fa-star fs-6"></i></div>
+                    <div class="cm-metric-label">Client Rating</div>
+                </div>
+                <div>
+                    <div class="cm-metric-value">24h</div>
+                    <div class="cm-metric-label">Booking Response</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section-padding bg-beige">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3">
+            <div>
+                <span class="section-eyebrow">Photography Specialties</span>
+                <h2 class="section-title mb-0">Explore by Category</h2>
+            </div>
+            <p class="section-subtitle mb-0">
+                Select a discipline tailored to your milestone, celebration, or creative vision.
+            </p>
+        </div>
+
+        {% set category_images = {
+            'Wedding Photography': 'images/photographers/portfolio_wedding_1.png',
+            'Birthday Photography': 'images/photographers/portfolio_birthday_1.png',
+            'Event Photography': 'images/photographers/portfolio_event_1.png',
+            'Portrait Photography': 'images/photographers/portfolio_portrait_1.png'
+        } %}
+
+        <div class="row g-4">
+            {% for cat in categories %}
+            <div class="col-lg-3 col-sm-6">
+                <a href="{{ url_for('main.photographers', category=cat) }}" class="cm-category-card">
+                    <img src="{{ url_for('static', filename=category_images.get(cat, 'images/photographers/portfolio_wedding_1.png')) }}" alt="{{ cat }}">
+                    <div class="cm-category-body">
+                        <h3>{{ cat }}</h3>
+                        <span class="cm-category-link">Browse Talent <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Photographers -->
+<section class="section-padding">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3">
+            <div>
+                <span class="section-eyebrow">Featured Roster</span>
+                <h2 class="section-title mb-0">Meet Our Top Photographers</h2>
+            </div>
+            <a href="{{ url_for('main.photographers') }}" class="btn btn-cm-outline-dark">
+                View All Photographers
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for photographer in featured_photographers %}
+            <div class="col-lg-4 col-md-6">
+                <article class="cm-photographer-card">
+                    <div class="cm-photographer-media">
+                        <img src="{{ url_for('static', filename=photographer.profile_image) }}" alt="{{ photographer.name }}">
+                        <span class="cm-badge-specialty">{{ photographer.specialization }}</span>
+                        <span class="cm-badge-rating">
+                            <i class="fa-solid fa-star text-gold me-1"></i>{{ "%.1f"|format(photographer.rating) }}
+                        </span>
+                    </div>
+                    <div class="cm-photographer-body">
+                        <h3 class="cm-photographer-name">{{ photographer.name }}</h3>
+                        <div class="cm-photographer-meta">
+                            <i class="fa-solid fa-location-dot text-gold me-1"></i> {{ photographer.location }}
+                            <span class="mx-2">&bull;</span>
+                            {{ photographer.experience }} yrs exp
+                        </div>
+                        <p class="cm-photographer-desc">
+                            {{ photographer.description[:115] }}{% if photographer.description|length > 115 %}...{% endif %}
+                        </p>
+                        <div class="cm-photographer-footer">
+                            <div>
+                                <span class="cm-price-label">Starting at</span>
+                                <span class="cm-price-value">{{ photographer.price|inr }}</span>
+                            </div>
+                            <a href="{{ url_for('main.photographer_details', photographer_id=photographer.id) }}" class="btn btn-cm-dark btn-sm px-3">
+                                View Profile
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section-padding bg-beige">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">Simple Booking Flow</span>
+            <h2 class="section-title">How CaptureMoments Works</h2>
+            <p class="section-subtitle mx-auto">
+                From discovering your ideal visual storyteller to stepping in front of the lens, every step is designed for clarity.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="cm-step-card">
+                    <div class="cm-step-number">01</div>
+                    <h4 class="h5 mb-2">Explore Photographers</h4>
+                    <p class="text-muted small mb-0">
+                        Filter verified professionals by specialty, city, starting price, and real client reviews.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="cm-step-card">
+                    <div class="cm-step-number">02</div>
+                    <h4 class="h5 mb-2">Choose Your Photographer</h4>
+                    <p class="text-muted small mb-0">
+                        Inspect curated portfolio galleries, artistic styles, and transparent session packages.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="cm-step-card">
+                    <div class="cm-step-number">03</div>
+                    <h4 class="h5 mb-2">Book Your Session</h4>
+                    <p class="text-muted small mb-0">
+                        Check live date availability, submit your event brief, and receive an instant booking reference.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="cm-step-card">
+                    <div class="cm-step-number">04</div>
+                    <h4 class="h5 mb-2">Capture Your Memories</h4>
+                    <p class="text-muted small mb-0">
+                        Track session confirmations from your dashboard and preserve your milestone effortlessly.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why CaptureMoments -->
+<section class="section-padding">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+                <span class="section-eyebrow">The CaptureMoments Standard</span>
+                <h2 class="section-title">Why Discerning Clients Choose Us</h2>
+                <p class="section-subtitle mb-4">
+                    We built CaptureMoments to remove guesswork from creative bookings—pairing luxury portfolio curation with dependable scheduling.
+                </p>
+                <a href="{{ url_for('main.about') }}" class="btn btn-cm-gold">Our Story & Mission</a>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-4">
+                    <div class="col-sm-6">
+                        <div class="cm-step-card">
+                            <div class="cm-feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                            <h4 class="h5">Verified Photographer Profiles</h4>
+                            <p class="text-muted small mb-0">Every artist is vetted for portfolio excellence, professionalism, and reliable delivery.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="cm-step-card">
+                            <div class="cm-feature-icon"><i class="fa-regular fa-calendar-check"></i></div>
+                            <h4 class="h5">Easy Booking</h4>
+                            <p class="text-muted small mb-0">Real-time conflict protection ensures your chosen photographer is reserved exclusively for your date.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="cm-step-card">
+                            <div class="cm-feature-icon"><i class="fa-solid fa-tags"></i></div>
+                            <h4 class="h5">Transparent Pricing</h4>
+                            <p class="text-muted small mb-0">Compare upfront session rates side-by-side without hidden agency fees or surprise add-ons.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="cm-step-card">
+                            <div class="cm-feature-icon"><i class="fa-solid fa-sliders"></i></div>
+                            <h4 class="h5">Simple Booking Management</h4>
+                            <p class="text-muted small mb-0">Monitor pending, confirmed, and completed bookings anytime from your personal dashboard.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Customer Testimonials -->
+<section class="section-padding bg-charcoal text-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">Client Stories</span>
+            <h2 class="section-title text-white">Words From Real Celebrations</h2>
+        </div>
+
+        <div class="row g-4">
+            {% for review in testimonials %}
+            <div class="col-lg-4">
+                <div class="cm-testimonial-card">
+                    <div class="text-gold">
+                        {% for _ in range(review.rating) %}
+                        <i class="fa-solid fa-star"></i>
+                        {% endfor %}
+                    </div>
+                    <p class="cm-testimonial-quote">"{{ review.comment }}"</p>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+                        <div>
+                            <div class="fw-semibold">{{ review.user.name }}</div>
+                            <small class="text-white-50">Booked {{ review.photographer.name }}</small>
+                        </div>
+                        <span class="badge bg-transparent border border-warning text-gold">{{ review.photographer.specialization.split(' ')[0] }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Call To Action -->
+<section class="section-padding bg-beige">
+    <div class="container">
+        <div class="cm-cta-box">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="section-eyebrow">Reserve Your Date</span>
+                    <h2 class="section-title text-white mb-2">Every Moment Deserves to Be Captured.</h2>
+                    <p class="text-white-50 mb-0">
+                        Lock in your preferred photographer today and receive instant confirmation tracking in your client portal.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('booking.book_session') }}" class="btn btn-cm-gold btn-lg px-4">
+                        Book Your Session <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users | Admin — CaptureMoments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="cm-dashboard-wrapper">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="cm-sidebar-card">
+                    <div class="cm-sidebar-user d-flex align-items-center gap-3">
+                        <div class="cm-avatar-circle"><i class="fa-solid fa-shield-halved fs-5"></i></div>
+                        <div class="overflow-hidden">
+                            <div class="fw-semibold text-truncate">{{ current_user.name }}</div>
+                            <small class="text-gold d-block">Administrator</small>
+                        </div>
+                    </div>
+                    <nav class="nav flex-column cm-sidebar-nav">
+                        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                            <i class="fa-solid fa-chart-pie"></i> Overview
+                        </a>
+                        <a class="nav-link" href="{{ url_for('admin.bookings') }}">
+                            <i class="fa-regular fa-calendar-check"></i> Manage Bookings
+                        </a>
+                        <a class="nav-link" href="{{ url_for('admin.photographers') }}">
+                            <i class="fa-solid fa-camera"></i> Manage Photographers
+                        </a>
+                        <a class="nav-link active" href="{{ url_for('admin.users') }}">
+                            <i class="fa-solid fa-users"></i> Manage Users
+                        </a>
+                        <a class="nav-link text-warning mt-2" href="{{ url_for('auth.logout') }}">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="cm-panel-card">
+                    <h1 class="h3 mb-1">Registered Platform Users</h1>
+                    <p class="text-muted small mb-4">View customer accounts and manage account access status.</p>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in users %}
+                                <tr>
+                                    <td class="fw-semibold">{{ u.name }}</td>
+                                    <td>{{ u.email }}</td>
+                                    <td>{{ u.phone }}</td>
+                                    <td>
+                                        <span class="badge {% if u.role == 'admin' %}bg-dark text-warning{% else %}bg-light text-dark border{% endif %}">
+                                            {{ u.role|capitalize }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if u.is_active_account %}
+                                        <span class="cm-status-badge cm-status-confirmed">Active</span>
+                                        {% else %}
+                                        <span class="cm-status-badge cm-status-cancelled">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ u.created_at.strftime('%b %d, %Y') }}</td>
+                                    <td class="text-end">
+                                        {% if u.id != current_user.id %}
+                                        <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm {% if u.is_active_account %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                                {{ 'Deactivate' if u.is_active_account else 'Activate' }}
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <span class="small text-muted">Current Session</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

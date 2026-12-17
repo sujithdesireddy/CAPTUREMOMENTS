@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Photographers | Admin — CaptureMoments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="cm-dashboard-wrapper">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="cm-sidebar-card">
+                    <div class="cm-sidebar-user d-flex align-items-center gap-3">
+                        <div class="cm-avatar-circle"><i class="fa-solid fa-shield-halved fs-5"></i></div>
+                        <div class="overflow-hidden">
+                            <div class="fw-semibold text-truncate">{{ current_user.name }}</div>
+                            <small class="text-gold d-block">Administrator</small>
+                        </div>
+                    </div>
+                    <nav class="nav flex-column cm-sidebar-nav">
+                        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                            <i class="fa-solid fa-chart-pie"></i> Overview
+                        </a>
+                        <a class="nav-link" href="{{ url_for('admin.bookings') }}">
+                            <i class="fa-regular fa-calendar-check"></i> Manage Bookings
+                        </a>
+                        <a class="nav-link active" href="{{ url_for('admin.photographers') }}">
+                            <i class="fa-solid fa-camera"></i> Manage Photographers
+                        </a>
+                        <a class="nav-link" href="{{ url_for('admin.users') }}">
+                            <i class="fa-solid fa-users"></i> Manage Users
+                        </a>
+                        <a class="nav-link text-warning mt-2" href="{{ url_for('auth.logout') }}">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <!-- Add Photographer Form -->
+                <div class="cm-panel-card mb-4">
+                    <h1 class="h3 mb-1">Manage Photographers</h1>
+                    <p class="text-muted small mb-4">Add new artists, edit profiles, or update pricing.</p>
+
+                    <form method="POST" action="{{ url_for('admin.photographers') }}" enctype="multipart/form-data" class="bg-beige p-4 rounded-3 border">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <h2 class="h5 mb-3">Add New Photographer</h2>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="name" class="form-label">Full Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="specialization" class="form-label">Specialization *</label>
+                                <select class="form-select" id="specialization" name="specialization" required>
+                                    {% for cat in categories %}
+                                    <option value="{{ cat }}">{{ cat }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="location" class="form-label">Location *</label>
+                                <input type="text" class="form-control" id="location" name="location" required placeholder="Seattle, WA">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="experience" class="form-label">Experience (Years) *</label>
+                                <input type="number" class="form-control" id="experience" name="experience" min="0" value="4" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="price" class="form-label">Starting Price (₹) *</label>
+                                <input type="number" class="form-control" id="price" name="price" min="500" step="500" value="15000" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="image_file" class="form-label">Upload Portrait (Optional)</label>
+                                <input type="file" class="form-control" id="image_file" name="image_file" accept=".png,.jpg,.jpeg,.webp">
+                            </div>
+                            <div class="col-12">
+                                <label for="description" class="form-label">Artist Bio *</label>
+                                <textarea class="form-control" id="description" name="description" rows="2" required></textarea>
+                            </div>
+                            <div class="col-12 d-flex justify-content-between align-items-center">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_featured" name="is_featured" value="1">
+                                    <label class="form-check-label small" for="is_featured">Feature on Homepage</label>
+                                </div>
+                                <button type="submit" class="btn btn-cm-gold">Add Photographer</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Photographers Table -->
+                <div class="cm-panel-card">
+                    <h2 class="h5 mb-3">Registered Photographers ({{ photographers|length }})</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Photographer</th>
+                                    <th>Specialty</th>
+                                    <th>Location</th>
+                                    <th>Price</th>
+                                    <th>Rating</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in photographers %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="{{ url_for('static', filename=p.profile_image) }}" alt="{{ p.name }}" width="40" height="40" class="rounded-circle object-fit-cover">
+                                            <div>
+                                                <div class="fw-semibold">{{ p.name }}</div>
+                                                <small class="text-muted">{{ p.experience }} yrs</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ p.specialization }}</td>
+                                    <td>{{ p.location }}</td>
+                                    <td>{{ p.price|inr }}</td>
+                                    <td>{{ "%.1f"|format(p.rating) }}</td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-dark"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editPhotographerModal"
+                                                    data-action="{{ url_for('admin.edit_photographer', photographer_id=p.id) }}"
+                                                    data-name="{{ p.name }}"
+                                                    data-specialization="{{ p.specialization }}"
+                                                    data-location="{{ p.location }}"
+                                                    data-experience="{{ p.experience }}"
+                                                    data-price="{{ p.price }}"
+                                                    data-image="{{ p.profile_image }}"
+                                                    data-description="{{ p.description }}"
+                                                    data-featured="{{ 'true' if p.is_featured else 'false' }}">
+                                                Edit
+                                            </button>
+                                            <form method="POST" action="{{ url_for('admin.remove_photographer', photographer_id=p.id) }}" data-confirm="Delete photographer {{ p.name }} and all associated bookings?">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Photographer Modal -->
+<div class="modal fade" id="editPhotographerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" id="editPhotographerForm" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Photographer Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="edit_name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="edit_name" name="name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_specialization" class="form-label">Specialization</label>
+                            <select class="form-select" id="edit_specialization" name="specialization" required>
+                                {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="edit_location" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="edit_location" name="location" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="edit_experience" class="form-label">Experience (Years)</label>
+                            <input type="number" class="form-control" id="edit_experience" name="experience" min="0" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="edit_price" class="form-label">Starting Price (₹)</label>
+                            <input type="number" class="form-control" id="edit_price" name="price" min="500" step="500" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_profile_image" class="form-label">Image Path</label>
+                            <input type="text" class="form-control" id="edit_profile_image" name="profile_image">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_image_file" class="form-label">Or Upload New Image</label>
+                            <input type="file" class="form-control" id="edit_image_file" name="image_file" accept=".png,.jpg,.jpeg,.webp">
+                        </div>
+                        <div class="col-12">
+                            <label for="edit_description" class="form-label">Description</label>
+                            <textarea class="form-control" id="edit_description" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="edit_is_featured" name="is_featured" value="1">
+                                <label class="form-check-label" for="edit_is_featured">Feature on Homepage</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-cm-gold">Save Updates</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Photographers | CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-page-header">
+    <div class="container">
+        <span class="section-eyebrow">Curated Roster</span>
+        <h1>Explore Professional Photographers</h1>
+        <p class="text-white-50 mb-0">Search by specialty, city, or starting rate to find your ideal creative partner.</p>
+    </div>
+</section>
+
+<section class="pb-5">
+    <div class="container">
+        <!-- Search & Filter Bar -->
+        <form method="GET" action="{{ url_for('main.photographers') }}" class="cm-filter-bar mb-5">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-4 col-md-6">
+                    <label for="search" class="form-label">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0" id="search" name="search" value="{{ filters.search }}" placeholder="Name, style, or city...">
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="all" {% if filters.category == 'all' %}selected{% endif %}>All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <label for="location" class="form-label">Location</label>
+                    <select class="form-select" id="location" name="location">
+                        <option value="all" {% if filters.location == 'all' %}selected{% endif %}>All Locations</option>
+                        {% for loc in locations %}
+                        <option value="{{ loc }}" {% if filters.location == loc %}selected{% endif %}>{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <label for="sort" class="form-label">Sort By</label>
+                    <select class="form-select" id="sort" name="sort">
+                        <option value="featured" {% if filters.sort == 'featured' %}selected{% endif %}>Featured</option>
+                        <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+                        <option value="experience" {% if filters.sort == 'experience' %}selected{% endif %}>Most Experienced</option>
+                    </select>
+                </div>
+                <div class="col-lg-1 col-md-4 d-grid">
+                    <button type="submit" class="btn btn-cm-gold px-2">Filter</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <p class="text-muted mb-0">
+                Showing <strong>{{ photographers|length }}</strong> photographer{{ '' if photographers|length == 1 else 's' }}
+            </p>
+            {% if filters.search or filters.category != 'all' or filters.location != 'all' %}
+            <a href="{{ url_for('main.photographers') }}" class="btn btn-sm btn-outline-secondary rounded-pill">
+                <i class="fa-solid fa-rotate-left me-1"></i> Reset Filters
+            </a>
+            {% endif %}
+        </div>
+
+        {% if photographers %}
+        <div class="row g-4">
+            {% for photographer in photographers %}
+            <div class="col-lg-4 col-md-6">
+                <article class="cm-photographer-card">
+                    <div class="cm-photographer-media">
+                        <img src="{{ url_for('static', filename=photographer.profile_image) }}" alt="{{ photographer.name }}">
+                        <span class="cm-badge-specialty">{{ photographer.specialization }}</span>
+                        <span class="cm-badge-rating">
+                            <i class="fa-solid fa-star text-gold me-1"></i>{{ "%.1f"|format(photographer.rating) }}
+                        </span>
+                    </div>
+                    <div class="cm-photographer-body">
+                        <h3 class="cm-photographer-name">{{ photographer.name }}</h3>
+                        <div class="cm-photographer-meta">
+                            <i class="fa-solid fa-location-dot text-gold me-1"></i> {{ photographer.location }}
+                            <span class="mx-2">&bull;</span>
+                            {{ photographer.experience }} yrs exp
+                        </div>
+                        <p class="cm-photographer-desc">{{ photographer.description[:125] }}{% if photographer.description|length > 125 %}...{% endif %}</p>
+                        <div class="cm-photographer-footer">
+                            <div>
+                                <span class="cm-price-label">Starting at</span>
+                                <span class="cm-price-value">{{ photographer.price|inr }}</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('main.photographer_details', photographer_id=photographer.id) }}" class="btn btn-cm-outline-dark btn-sm px-3">Details</a>
+                                <a href="{{ url_for('booking.book_session', photographer_id=photographer.id) }}" class="btn btn-cm-gold btn-sm px-3">Book</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 bg-beige rounded-4 border">
+            <i class="fa-solid fa-camera-retro fa-3x text-gold mb-3"></i>
+            <h3>No Photographers Match Your Search</h3>
+            <p class="text-muted mb-4">Try broadening your location or category filters to explore our full roster.</p>
+            <a href="{{ url_for('main.photographers') }}" class="btn btn-cm-dark">Show All Photographers</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

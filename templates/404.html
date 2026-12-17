@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error_code|default(404) }} | CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="section-padding bg-beige text-center">
+    <div class="container py-5">
+        <div class="display-1 font-editorial fw-bold text-gold mb-2">{{ error_code|default(404) }}</div>
+        <h1 class="h2 mb-3">{{ error_title|default('Page Not Found') }}</h1>
+        <p class="text-muted mx-auto mb-4" style="max-width: 500px;">
+            {{ error_message|default('The page or gallery you requested may have moved or does not exist.') }}
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('main.index') }}" class="btn btn-cm-gold">Return Home</a>
+            <a href="{{ url_for('main.photographers') }}" class="btn btn-cm-outline-dark">Browse Photographers</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

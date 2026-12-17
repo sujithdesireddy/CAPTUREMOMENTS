@@ -1,0 +1,150 @@
+/* ==========================================================
+   CaptureMoments — Customer & Admin Dashboard Styles
+   ========================================================== */
+
+.cm-dashboard-wrapper {
+    background-color: var(--cm-beige);
+    min-height: calc(100vh - 140px);
+    padding: 2.75rem 0 4rem;
+}
+
+.cm-sidebar-card {
+    background-color: var(--cm-charcoal);
+    color: var(--cm-white);
+    border-radius: var(--cm-radius);
+    padding: 1.75rem 1.25rem;
+    box-shadow: var(--cm-shadow-md);
+}
+
+.cm-sidebar-user {
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cm-avatar-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cm-gold), #DFBE7B);
+    color: var(--cm-charcoal);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cm-sidebar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.78);
+    border-radius: var(--cm-radius-sm);
+    padding: 0.72rem 1rem;
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+    font-size: 0.93rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    transition: var(--cm-transition);
+}
+
+.cm-sidebar-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--cm-white);
+}
+
+.cm-sidebar-nav .nav-link.active {
+    background-color: var(--cm-gold);
+    color: var(--cm-charcoal);
+    font-weight: 600;
+}
+
+.cm-stat-card {
+    background-color: var(--cm-white);
+    border: 1px solid var(--cm-border);
+    border-radius: var(--cm-radius);
+    padding: 1.45rem;
+    box-shadow: var(--cm-shadow-sm);
+    transition: var(--cm-transition);
+    height: 100%;
+}
+
+.cm-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--cm-gold);
+}
+
+.cm-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background-color: var(--cm-beige);
+    color: var(--cm-gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.cm-stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--cm-charcoal);
+    line-height: 1.1;
+}
+
+.cm-panel-card {
+    background-color: var(--cm-white);
+    border: 1px solid var(--cm-border);
+    border-radius: var(--cm-radius);
+    padding: 1.75rem;
+    box-shadow: var(--cm-shadow-sm);
+}
+
+.cm-status-badge {
+    display: inline-block;
+    padding: 0.32rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.cm-status-pending {
+    background-color: #FFF4DC;
+    color: #9A6700;
+}
+
+.cm-status-confirmed {
+    background-color: #E3F5EC;
+    color: #146C43;
+}
+
+.cm-status-completed {
+    background-color: #E7EFF9;
+    color: #1D4E89;
+}
+
+.cm-status-cancelled {
+    background-color: #FBE9EB;
+    color: #A61E2B;
+}
+
+.table > thead th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cm-muted-text);
+    border-bottom-color: var(--cm-border);
+    font-weight: 700;
+}
+
+.table > tbody td {
+    vertical-align: middle;
+    border-bottom-color: #F1ECE3;
+    font-size: 0.92rem;
+}

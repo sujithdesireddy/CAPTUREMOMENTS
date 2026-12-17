@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | CaptureMoments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="cm-dashboard-wrapper">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Admin Sidebar -->
+            <div class="col-lg-3">
+                <div class="cm-sidebar-card">
+                    <div class="cm-sidebar-user d-flex align-items-center gap-3">
+                        <div class="cm-avatar-circle"><i class="fa-solid fa-shield-halved fs-5"></i></div>
+                        <div class="overflow-hidden">
+                            <div class="fw-semibold text-truncate">{{ current_user.name }}</div>
+                            <small class="text-gold d-block">Administrator</small>
+                        </div>
+                    </div>
+                    <nav class="nav flex-column cm-sidebar-nav">
+                        <a class="nav-link active" href="{{ url_for('admin.dashboard') }}">
+                            <i class="fa-solid fa-chart-pie"></i> Overview
+                        </a>
+                        <a class="nav-link" href="{{ url_for('admin.bookings') }}">
+                            <i class="fa-regular fa-calendar-check"></i> Manage Bookings
+                        </a>
+                        <a class="nav-link" href="{{ url_for('admin.photographers') }}">
+                            <i class="fa-solid fa-camera"></i> Manage Photographers
+                        </a>
+                        <a class="nav-link" href="{{ url_for('admin.users') }}">
+                            <i class="fa-solid fa-users"></i> Manage Users
+                        </a>
+                        <a class="nav-link text-warning mt-2" href="{{ url_for('auth.logout') }}">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Admin Main Content -->
+            <div class="col-lg-9">
+                <div class="cm-panel-card mb-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <span class="section-eyebrow mb-1">Operations Center</span>
+                            <h1 class="h3 mb-1">Administrator Dashboard</h1>
+                            <p class="text-muted small mb-0">Monitor bookings, approve sessions, and manage platform talent.</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('admin.photographers') }}" class="btn btn-cm-gold btn-sm">Add Photographer</a>
+                            <a href="{{ url_for('admin.bookings') }}" class="btn btn-cm-outline-dark btn-sm">All Bookings</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="cm-stat-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="text-muted small fw-semibold">Total Customers</span>
+                                <div class="cm-stat-icon"><i class="fa-solid fa-users"></i></div>
+                            </div>
+                            <div class="cm-stat-value">{{ stats.total_users }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="cm-stat-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="text-muted small fw-semibold">Photographers</span>
+                                <div class="cm-stat-icon"><i class="fa-solid fa-camera-retro"></i></div>
+                            </div>
+                            <div class="cm-stat-value">{{ stats.total_photographers }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="cm-stat-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="text-muted small fw-semibold">Total Bookings</span>
+                                <div class="cm-stat-icon"><i class="fa-regular fa-calendar"></i></div>
+                            </div>
+                            <div class="cm-stat-value">{{ stats.total_bookings }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="cm-stat-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="text-muted small fw-semibold">Pending Approval</span>
+                                <div class="cm-stat-icon"><i class="fa-regular fa-hourglass-half"></i></div>
+                            </div>
+                            <div class="cm-stat-value">{{ stats.pending_bookings }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status & Category Breakdown -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="cm-panel-card h-100">
+                            <h2 class="h5 mb-3">Booking Status Breakdown</h2>
+                            <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small">
+                                <li class="d-flex justify-content-between align-items-center">
+                                    <span>Pending</span>
+                                    <span class="cm-status-badge cm-status-pending">{{ stats.pending_bookings }}</span>
+                                </li>
+                                <li class="d-flex justify-content-between align-items-center">
+                                    <span>Confirmed</span>
+                                    <span class="cm-status-badge cm-status-confirmed">{{ stats.confirmed_bookings }}</span>
+                                </li>
+                                <li class="d-flex justify-content-between align-items-center">
+                                    <span>Completed</span>
+                                    <span class="cm-status-badge cm-status-completed">{{ stats.completed_bookings }}</span>
+                                </li>
+                                <li class="d-flex justify-content-between align-items-center">
+                                    <span>Cancelled</span>
+                                    <span class="cm-status-badge cm-status-cancelled">{{ stats.cancelled_bookings }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="cm-panel-card h-100">
+                            <h2 class="h5 mb-3">Bookings by Category</h2>
+                            <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small">
+                                {% for item in category_stats %}
+                                <li class="d-flex justify-content-between align-items-center border-bottom pb-2">
+                                    <span>{{ item.category }}</span>
+                                    <strong>{{ item.count }}</strong>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Bookings -->
+                <div class="cm-panel-card mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 mb-0">Recent Bookings</h2>
+                        <a href="{{ url_for('admin.bookings') }}" class="btn btn-sm btn-cm-outline-dark">Manage All</a>
+                    </div>
+
+                    {% if recent_bookings %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Client</th>
+                                    <th>Photographer</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for b in recent_bookings %}
+                                <tr>
+                                    <td class="fw-semibold">{{ b.booking_reference }}</td>
+                                    <td>{{ b.customer_name }}</td>
+                                    <td>{{ b.photographer.name }}</td>
+                                    <td>{{ b.event_date.strftime('%b %d, %Y') }}</td>
+                                    <td><span class="cm-status-badge cm-status-{{ b.status|lower }}">{{ b.status }}</span></td>
+                                    <td>
+                                        {% if b.status == 'Pending' %}
+                                        <form method="POST" action="{{ url_for('admin.change_booking_status', booking_id=b.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="status" value="Confirmed">
+                                            <button type="submit" class="btn btn-xs btn-success btn-sm">Confirm</button>
+                                        </form>
+                                        {% else %}
+                                        <a href="{{ url_for('admin.bookings') }}" class="small text-decoration-none">Details</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">No bookings recorded yet.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Recent Contact Inquiries -->
+                {% if recent_messages %}
+                <div class="cm-panel-card">
+                    <h2 class="h5 mb-3">Recent Contact Inquiries</h2>
+                    <div class="d-flex flex-column gap-3">
+                        {% for msg in recent_messages %}
+                        <div class="p-3 bg-beige rounded-3 border small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <strong>{{ msg.subject }}</strong>
+                                <span class="text-muted">{{ msg.created_at.strftime('%b %d, %Y') }}</span>
+                            </div>
+                            <div class="text-muted mb-1">From: {{ msg.name }} ({{ msg.email }})</div>
+                            <div>{{ msg.message }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

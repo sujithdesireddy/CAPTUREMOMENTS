@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | CaptureMoments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="cm-dashboard-wrapper">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="cm-sidebar-card">
+                    <div class="cm-sidebar-user d-flex align-items-center gap-3">
+                        <div class="cm-avatar-circle">{{ current_user.name[0]|upper }}</div>
+                        <div class="overflow-hidden">
+                            <div class="fw-semibold text-truncate">{{ current_user.name }}</div>
+                            <small class="text-white-50 d-block text-truncate">{{ current_user.email }}</small>
+                        </div>
+                    </div>
+                    <nav class="nav flex-column cm-sidebar-nav">
+                        <a class="nav-link" href="{{ url_for('auth.customer_dashboard') }}">
+                            <i class="fa-solid fa-gauge-high"></i> Dashboard Overview
+                        </a>
+                        <a class="nav-link" href="{{ url_for('auth.my_bookings') }}">
+                            <i class="fa-regular fa-calendar-check"></i> My Bookings
+                        </a>
+                        <a class="nav-link" href="{{ url_for('booking.book_session') }}">
+                            <i class="fa-solid fa-plus-circle"></i> New Booking
+                        </a>
+                        <a class="nav-link active" href="{{ url_for('auth.customer_profile') }}">
+                            <i class="fa-regular fa-user"></i> Profile Settings
+                        </a>
+                        <a class="nav-link text-warning mt-2" href="{{ url_for('auth.logout') }}">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="cm-panel-card">
+                    <h1 class="h3 mb-1">Account & Profile Settings</h1>
+                    <p class="text-muted small mb-4">Update your contact details or change your password.</p>
+
+                    <form method="POST" action="{{ url_for('auth.customer_profile') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ current_user.name }}" required minlength="2">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control bg-light" id="email" value="{{ current_user.email }}" readonly disabled>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" value="{{ current_user.phone }}" required minlength="7">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Member Since</label>
+                                <input type="text" class="form-control bg-light" value="{{ current_user.created_at.strftime('%B %d, %Y') }}" readonly disabled>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h2 class="h5 mb-3">Change Password (Optional)</h2>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label for="current_password" class="form-label">Current Password</label>
+                                <input type="password" class="form-control" id="current_password" name="current_password">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="new_password" class="form-label">New Password</label>
+                                <input type="password" class="form-control" id="new_password" name="new_password" minlength="8">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="confirm_password" class="form-label">Confirm Password</label>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="8">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-cm-gold px-4">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

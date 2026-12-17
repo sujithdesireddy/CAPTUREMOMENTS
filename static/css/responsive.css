@@ -1,0 +1,55 @@
+/* ==========================================================
+   CaptureMoments — Responsive Layout Rules
+   ========================================================== */
+
+@media (max-width: 991.98px) {
+    .cm-hero {
+        min-height: auto;
+        padding: 3rem 0;
+    }
+
+    .cm-hero-content {
+        padding: 2.5rem 0;
+    }
+
+    .cm-nav-actions {
+        margin-top: 0.85rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cm-navbar .nav-link.active::after {
+        display: none;
+    }
+
+    .cm-filter-bar {
+        margin-top: 1.5rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .section-padding {
+        padding: 3.75rem 0;
+    }
+
+    .cm-hero-metrics {
+        gap: 1.5rem;
+    }
+
+    .cm-cta-box {
+        padding: 2.75rem 1.65rem;
+        text-align: center;
+    }
+
+    .cm-form-card {
+        padding: 1.65rem;
+    }
+
+    .cm-category-card {
+        height: 250px;
+    }
+
+    .cm-photographer-media {
+        height: 230px;
+    }
+}

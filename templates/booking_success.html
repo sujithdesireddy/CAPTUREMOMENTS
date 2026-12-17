@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed | CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="section-padding bg-beige">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="cm-form-card text-center">
+                    <div class="mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success" style="width: 76px; height: 76px;">
+                            <i class="fa-solid fa-check fa-2x"></i>
+                        </div>
+                    </div>
+
+                    <span class="section-eyebrow">Reservation Received</span>
+                    <h1 class="h2 mb-2">Your Session Request Is Submitted</h1>
+                    <p class="text-muted mb-4">
+                        Save your booking reference below. You can track status updates anytime from your dashboard.
+                    </p>
+
+                    <div class="p-4 rounded-3 bg-beige border mb-4">
+                        <div class="small text-uppercase text-muted fw-bold mb-1">Booking Reference</div>
+                        <div class="display-6 font-editorial fw-bold text-charcoal">{{ booking.booking_reference }}</div>
+                    </div>
+
+                    <div class="text-start border rounded-3 p-4 mb-4">
+                        <div class="row g-3 small">
+                            <div class="col-sm-6">
+                                <div class="text-muted">Photographer</div>
+                                <div class="fw-semibold">{{ booking.photographer.name }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted">Category</div>
+                                <div class="fw-semibold">{{ booking.category }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted">Event Date &amp; Time</div>
+                                <div class="fw-semibold">{{ booking.event_date.strftime('%B %d, %Y') }} &bull; {{ booking.event_time }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted">Status</div>
+                                <div><span class="badge bg-warning text-dark">{{ booking.status }}</span></div>
+                            </div>
+                            <div class="col-12">
+                                <div class="text-muted">Event Location</div>
+                                <div class="fw-semibold">{{ booking.event_location }}</div>
+                            </div>
+                            {% if booking.additional_requirements %}
+                            <div class="col-12">
+                                <div class="text-muted">Additional Requirements</div>
+                                <div class="fw-semibold">{{ booking.additional_requirements }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-center gap-3">
+                        <a href="{{ url_for('auth.my_bookings') }}" class="btn btn-cm-gold px-4">View My Bookings</a>
+                        <a href="{{ url_for('main.photographers') }}" class="btn btn-cm-outline-dark px-4">Explore More Artists</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

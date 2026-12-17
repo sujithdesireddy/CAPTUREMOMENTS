@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Book Your Session | CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-page-header">
+    <div class="container">
+        <span class="section-eyebrow">Session Reservation</span>
+        <h1>Book Your Photography Session</h1>
+        <p class="text-white-50 mb-0">Select your preferred artist, confirm date availability, and share your event brief.</p>
+    </div>
+</section>
+
+<section class="section-padding bg-beige">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="cm-form-card">
+                    <h2 class="h4 mb-4">Session Details</h2>
+                    <form method="POST" action="{{ url_for('booking.book_session') }}" id="bookingForm" novalidate>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="customer_name" class="form-label">Customer Name *</label>
+                                <input type="text" class="form-control" id="customer_name" name="customer_name" value="{{ form_data.get('customer_name', '') }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="customer_email" class="form-label">Email Address *</label>
+                                <input type="email" class="form-control" id="customer_email" name="customer_email" value="{{ form_data.get('customer_email', '') }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="customer_phone" class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="customer_phone" name="customer_phone" value="{{ form_data.get('customer_phone', '') }}" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="photographer_id" class="form-label">Photographer *</label>
+                                <select class="form-select" id="photographer_id" name="photographer_id" required>
+                                    <option value="">Choose a photographer...</option>
+                                    {% for p in photographers %}
+                                    <option value="{{ p.id }}"
+                                            data-specialty="{{ p.specialization }}"
+                                            data-location="{{ p.location }}"
+                                            data-price="{{ p.price }}"
+                                            {% if form_data.get('photographer_id')|string == p.id|string %}selected{% endif %}>
+                                        {{ p.name }} — {{ p.specialization }} ({{ p.price|inr }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="category" class="form-label">Photography Category *</label>
+                                <select class="form-select" id="category" name="category" required>
+                                    {% for cat in categories %}
+                                    <option value="{{ cat }}" {% if form_data.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="event_date" class="form-label">Event Date *</label>
+                                <input type="date" class="form-control" id="event_date" name="event_date" value="{{ form_data.get('event_date', '') }}" required>
+                                <div id="availabilityNotice" class="small mt-2 d-none"></div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="event_time" class="form-label">Preferred Time Slot *</label>
+                                <select class="form-select" id="event_time" name="event_time" required>
+                                    {% for slot in time_slots %}
+                                    <option value="{{ slot }}" {% if form_data.get('event_time') == slot %}selected{% endif %}>{{ slot }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="event_location" class="form-label">Event Location *</label>
+                                <input type="text" class="form-control" id="event_location" name="event_location" value="{{ form_data.get('event_location', '') }}" required placeholder="Venue name, city, or address">
+                            </div>
+
+                            <div class="col-12">
+                                <label for="description" class="form-label">Event Description *</label>
+                                <textarea class="form-control" id="description" name="description" rows="4" required placeholder="Tell us about your schedule, guest count, and photography style preferences...">{{ form_data.get('description', '') }}</textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="additional_requirements" class="form-label">Additional Requirements (Optional)</label>
+                                <textarea class="form-control" id="additional_requirements" name="additional_requirements" rows="2" placeholder="Second shooter, drone coverage, expedited gallery, or special props...">{{ form_data.get('additional_requirements', '') }}</textarea>
+                            </div>
+
+                            <div class="col-12 pt-2">
+                                <button type="submit" class="btn btn-cm-gold btn-lg px-5">
+                                    Confirm Session Request <i class="fa-solid fa-check ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Booking Summary Sidebar -->
+            <div class="col-lg-4">
+                <div class="cm-form-card mb-4 {% if not selected_photographer %}d-none{% endif %}" id="selectedPhotographerPreview">
+                    <span class="section-eyebrow">Selected Artist</span>
+                    <h3 class="h4 mb-1" id="previewName">{{ selected_photographer.name if selected_photographer else '' }}</h3>
+                    <p class="text-muted small mb-3" id="previewMeta">
+                        {% if selected_photographer %}{{ selected_photographer.specialization }} &bull; {{ selected_photographer.location }}{% endif %}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <span class="text-muted small">Starting Rate</span>
+                        <span class="h4 font-editorial mb-0 text-gold" id="previewPrice">
+                            {% if selected_photographer %}{{ selected_photographer.price|inr }}{% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="cm-form-card bg-charcoal text-white border-0">
+                    <h4 class="h5 text-white mb-3"><i class="fa-solid fa-shield-check text-gold me-2"></i>Booking Guarantees</h4>
+                    <ul class="list-unstyled small text-white-50 d-flex flex-column gap-3 mb-0">
+                        <li><i class="fa-solid fa-check text-gold me-2"></i>Conflict-free date reservation lock</li>
+                        <li><i class="fa-solid fa-check text-gold me-2"></i>Instant unique booking reference code</li>
+                        <li><i class="fa-solid fa-check text-gold me-2"></i>Free cancellation while status is Pending</li>
+                        <li><i class="fa-solid fa-check text-gold me-2"></i>Live tracking inside your Client Dashboard</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+{% endblock %}

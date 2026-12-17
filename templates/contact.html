@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us | CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="cm-page-header">
+    <div class="container">
+        <span class="section-eyebrow">Studio Concierge</span>
+        <h1>Contact CaptureMoments</h1>
+        <p class="text-white-50 mb-0">Questions about custom event coverage, photographer onboarding, or your booking? Reach out anytime.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-5">
+                <span class="section-eyebrow">Get In Touch</span>
+                <h2 class="section-title">We Would Love to Hear From You</h2>
+                <p class="text-muted mb-4">
+                    Our concierge team responds to every inquiry within one business day to help coordinate bespoke photography coverage.
+                </p>
+
+                <div class="d-flex flex-column gap-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="cm-feature-icon mb-0 flex-shrink-0"><i class="fa-solid fa-envelope"></i></div>
+                        <div>
+                            <h5 class="h6 fw-bold mb-1">Email Support</h5>
+                            <p class="text-muted small mb-0">concierge@capturemoments.studio</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="cm-feature-icon mb-0 flex-shrink-0"><i class="fa-solid fa-phone"></i></div>
+                        <div>
+                            <h5 class="h6 fw-bold mb-1">Concierge Line</h5>
+                            <p class="text-muted small mb-0">+1 (800) 555-0194 &bull; Mon–Sat, 9am–7pm EST</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="cm-feature-icon mb-0 flex-shrink-0"><i class="fa-solid fa-location-dot"></i></div>
+                        <div>
+                            <h5 class="h6 fw-bold mb-1">Flagship Hubs</h5>
+                            <p class="text-muted small mb-0">New York &bull; Los Angeles &bull; Chicago &bull; Austin</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="cm-form-card">
+                    <h3 class="h4 mb-4">Send Us a Message</h3>
+                    <form method="POST" action="{{ url_for('main.contact') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ form_data.get('name', '') }}" required minlength="2" placeholder="Your name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ form_data.get('email', '') }}" required placeholder="you@example.com">
+                            </div>
+                            <div class="col-12">
+                                <label for="subject" class="form-label">Subject</label>
+                                <input type="text" class="form-control" id="subject" name="subject" value="{{ form_data.get('subject', '') }}" required minlength="3" placeholder="How can we help?">
+                            </div>
+                            <div class="col-12">
+                                <label for="message" class="form-label">Message</label>
+                                <textarea class="form-control" id="message" name="message" rows="5" required minlength="10" placeholder="Tell us about your event, preferred dates, or questions...">{{ form_data.get('message', '') }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-cm-gold px-4">
+                                    Send Inquiry <i class="fa-solid fa-paper-plane ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

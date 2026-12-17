@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}About CaptureMoments | Our Vision & Cloud Architecture{% endblock %}
+
+{% block content %}
+<section class="cm-page-header">
+    <div class="container">
+        <span class="section-eyebrow">Our Story</span>
+        <h1>Every Moment Deserves to Be Captured.</h1>
+        <p class="text-white-50 mb-0">Connecting discerning clients with verified visual storytellers through modern technology.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row align-items-center g-5 mb-5">
+            <div class="col-lg-6">
+                <span class="section-eyebrow">Our Mission</span>
+                <h2 class="section-title">Craftsmanship Meets Seamless Booking</h2>
+                <p class="text-muted">
+                    CaptureMoments was created to solve a real challenge: finding an extraordinary, dependable photographer shouldn't require endless messaging, unclear pricing, or uncertain availability.
+                </p>
+                <p class="text-muted">
+                    Whether you are planning an intimate wedding, a milestone birthday, an executive portrait session, or a corporate gala, our curated marketplace empowers you to compare portfolios transparently and reserve your date with confidence.
+                </p>
+                <div class="d-flex gap-3 mt-4">
+                    <a href="{{ url_for('main.photographers') }}" class="btn btn-cm-gold">Browse Photographers</a>
+                    <a href="{{ url_for('main.contact') }}" class="btn btn-cm-outline-dark">Get in Touch</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="row g-4">
+                    <div class="col-6">
+                        <div class="cm-step-card text-center">
+                            <div class="display-5 font-editorial text-gold fw-bold">{{ stats.photographers }}+</div>
+                            <div class="small text-muted text-uppercase fw-semibold">Verified Artists</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="cm-step-card text-center">
+                            <div class="display-5 font-editorial text-gold fw-bold">{{ stats.categories }}</div>
+                            <div class="small text-muted text-uppercase fw-semibold">Core Specialties</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="cm-step-card text-center">
+                            <div class="display-5 font-editorial text-gold fw-bold">{{ stats.reviews }}+</div>
+                            <div class="small text-muted text-uppercase fw-semibold">Published Reviews</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="cm-step-card text-center">
+                            <div class="display-5 font-editorial text-gold fw-bold">AWS</div>
+                            <div class="small text-muted text-uppercase fw-semibold">Cloud-Ready Stack</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-5 rounded-4 bg-beige border">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-4">
+                    <span class="section-eyebrow">Cloud Engineering</span>
+                    <h3 class="h2 mb-2">Built for Scale on AWS</h3>
+                    <p class="text-muted small mb-0">
+                        Engineered with decoupled Flask blueprints, environment-driven configuration, and SQLAlchemy ORM for seamless transition to cloud infrastructure.
+                    </p>
+                </div>
+                <div class="col-lg-8">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="bg-white p-3 rounded-3 border h-100">
+                                <h6 class="fw-bold mb-1"><i class="fa-solid fa-server text-gold me-2"></i>Amazon EC2</h6>
+                                <p class="small text-muted mb-0">Stateless WSGI/Gunicorn-ready Flask application layer designed for horizontal scaling.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="bg-white p-3 rounded-3 border h-100">
+                                <h6 class="fw-bold mb-1"><i class="fa-solid fa-database text-gold me-2"></i>Amazon RDS</h6>
+                                <p class="small text-muted mb-0">Replaceable <code>DATABASE_URL</code> supporting local SQLite and managed PostgreSQL/MySQL.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="bg-white p-3 rounded-3 border h-100">
+                                <h6 class="fw-bold mb-1"><i class="fa-solid fa-cloud-arrow-up text-gold me-2"></i>Amazon S3</h6>
+                                <p class="small text-muted mb-0">Abstracted media storage config ready to serve high-resolution portfolios via S3.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="bg-white p-3 rounded-3 border h-100">
+                                <h6 class="fw-bold mb-1"><i class="fa-solid fa-chart-line text-gold me-2"></i>AWS CloudWatch</h6>
+                                <p class="small text-muted mb-0">Dedicated <code>/health</code> endpoint and structured logging for uptime monitoring.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
